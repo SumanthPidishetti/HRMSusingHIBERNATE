@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-mapping PUBLIC "-//Hibernate/Hibernate Mapping DTD 3.0//EN" "http://hibernate.sourceforge.net/hibernate-mapping-3.0.dtd">
+<hibernate-mapping>
+	<class name="com.hibernate.Employee" table="EmployeeInfo">
+		<id name="eno" column="eno" /> <!-- primary key -->
+		<property name="FirstName" column="FirstName" />
+		<property name=" LastName" column=" LastName" />
+		<property name="Age" column="Age" />
+		<property name="Phone" column="Phone" />
+		<property name="Address" column="Address"/>
+		<property name="Aadhaar" column="Aadhaar" />
+		<property name="Pan" column="Pan" />
+		<property name="Designation" column="Designation" />
+		<property name="Email" column="Email" />
+		<property name=" WorkEmail" column=" WorkEmail" />
+		<property name="BloodGroup" column="BloodGroup" />
+		<property name="DOB" column="DOB" />
+		<property name="Gender" column="Gender" />
+		<property name="salary" column="salary" />
+		
+	</class>
+</hibernate-mapping>
