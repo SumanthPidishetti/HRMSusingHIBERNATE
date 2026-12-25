@@ -1,22 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE hibernate-mapping PUBLIC "-//Hibernate/Hibernate Mapping DTD 3.0//EN" "http://hibernate.sourceforge.net/hibernate-mapping-3.0.dtd">
+<!DOCTYPE hibernate-mapping PUBLIC
+  "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+  "http://www.hibernate.org/dtd/hibernate-mapping-3.0.dtd">
+<!-- Legacy XML mapping retained for reference; JPA annotations on Employee.java are active. -->
 <hibernate-mapping>
-	<class name="com.hibernate.Employee" table="EmployeeInfo">
-		<id name="eno" column="eno" /> <!-- primary key -->
-		<property name="FirstName" column="FirstName" />
-		<property name=" LastName" column=" LastName" />
-		<property name="Age" column="Age" />
-		<property name="Phone" column="Phone" />
-		<property name="Address" column="Address"/>
-		<property name="Aadhaar" column="Aadhaar" />
-		<property name="Pan" column="Pan" />
-		<property name="Designation" column="Designation" />
-		<property name="Email" column="Email" />
-		<property name=" WorkEmail" column=" WorkEmail" />
-		<property name="BloodGroup" column="BloodGroup" />
-		<property name="DOB" column="DOB" />
-		<property name="Gender" column="Gender" />
-		<property name="salary" column="salary" />
-		
-	</class>
+  <class name="com.hibernate.Employee" table="EmployeeInfo">
+    <id name="eno" column="eno" />
+    <property name="firstName" column="FirstName" />
+    <property name="lastName" column="LastName" />
+    <property name="role" column="Role" />
+    <property name="department" column="Department" />
+    <property name="status" column="Status" />
+    <property name="password" column="Password" />
+    <property name="age" column="Age" />
+    <property name="phone" column="Phone" />
+    <property name="address" column="Address" />
+    <property name="aadhaar" column="Aadhaar" />
+    <property name="pan" column="Pan" />
+    <property name="designation" column="Designation" />
+    <property name="email" column="Email" />
+    <property name="workEmail" column="WorkEmail" />
+    <property name="bloodGroup" column="BloodGroup" />
+    <property name="DOB" column="DOB" />
+    <property name="gender" column="Gender" />
+    <property name="salary" column="salary" />
+  </class>
 </hibernate-mapping>

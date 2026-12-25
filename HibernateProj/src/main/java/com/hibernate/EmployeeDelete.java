@@ -1,32 +1,33 @@
 package com.hibernate;
 
-import java.util.*;
-
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
-import org.hibernate.cfg.Configuration;
+import java.util.Scanner;
 
 public class EmployeeDelete {
 
-	@SuppressWarnings("deprecation")
-	public void deleteOperation() {
-		try {
-			Scanner sc = new Scanner(System.in);
-			System.out.println("Enter the id you want to delete");
-			String id = sc.nextLine();
-			Configuration cfg = new Configuration();
-			cfg.configure("hibernate.cfg.xml");
-			SessionFactory sf = cfg.buildSessionFactory();
-			Session s = sf.openSession();
-			Transaction tx = s.beginTransaction();
+    private final EmployeeDAO dao;
+    private final Scanner sc;
 
-			Employee emp = (Employee) s.get(Employee.class, id);
-			s.delete(emp);
-			tx.commit();
-			s.close();
-		} catch (Exception e) {
-			System.out.println("The given id is not valid");
-		}
-	}
+    public EmployeeDelete() {
+        this(new EmployeeDAO(), new Scanner(System.in));
+    }
+
+    public EmployeeDelete(EmployeeDAO dao, Scanner sc) {
+        this.dao = dao;
+        this.sc = sc;
+    }
+
+    public void deleteOperation() {
+        System.out.print("Enter Employee ID to delete: ");
+        String id = sc.nextLine().trim().toUpperCase();
+        if (id.isEmpty()) {
+            System.out.println("Employee ID cannot be empty.");
+            return;
+        }
+        boolean deleted = dao.deleteById(id);
+        if (deleted) {
+            System.out.println("Employee " + id + " deleted successfully.");
+        } else {
+            System.out.println("No employee found with ID: " + id);
+        }
+    }
 }

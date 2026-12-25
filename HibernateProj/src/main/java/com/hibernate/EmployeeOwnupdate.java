@@ -1,95 +1,94 @@
 package com.hibernate;
 
 import java.util.Scanner;
-import org.hibernate.Query;
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
-import org.hibernate.cfg.Configuration;
 
 public class EmployeeOwnupdate {
+
+    private final EmployeeDAO dao;
+    private final Scanner sc;
+
+    public EmployeeOwnupdate() {
+        this(new EmployeeDAO(), new Scanner(System.in));
+    }
+
+    public EmployeeOwnupdate(EmployeeDAO dao, Scanner sc) {
+        this.dao = dao;
+        this.sc = sc;
+    }
+
     public void UpdateOperation1(String id) {
-        Scanner sc = new Scanner(System.in);
-        Configuration cfg = new Configuration();
-        cfg.configure("hibernate.cfg.xml");
-        SessionFactory sf = cfg.buildSessionFactory();
+        Employee emp = dao.findById(id);
+        if (emp == null) {
+            System.out.println("Employee not found: " + id);
+            return;
+        }
 
-        boolean employeeupdate = true;
+        boolean passwordChanged = false;
+        boolean updating = true;
 
-        while (employeeupdate) {
-            System.out.println(
-                "What do you want to update?\n1.Firstname\n2.Lastname\n3.Age\n4.PhoneNumber\n5.Address\n6.Email\n7.Password\n8.Exit");
-            int choice = sc.nextInt();
-            sc.nextLine(); // consume newline
-
-            String fieldToUpdate = "";
-            Object newValue = null;
+        while (updating) {
+            System.out.println("\n--- Update My Profile (" + id + ") ---");
+            System.out.println("1. First Name  2. Last Name  3. Age       4. Phone");
+            System.out.println("5. Address     6. Email      7. Password  8. Save & Exit");
+            System.out.print("Enter choice: ");
+            String choice = sc.nextLine().trim();
 
             switch (choice) {
-                case 1:
-                    fieldToUpdate = "FirstName";
-                    System.out.print("Enter new FirstName: ");
-                    newValue = sc.nextLine();
+                case "1":
+                    System.out.print("New First Name: ");
+                    String fn = sc.nextLine().trim();
+                    if (!fn.isEmpty()) emp.setFirstName(fn);
                     break;
-                case 2:
-                    fieldToUpdate = "LastName";
-                    System.out.print("Enter the new LastName: ");
-                    newValue = sc.nextLine();
+                case "2":
+                    System.out.print("New Last Name: ");
+                    String ln = sc.nextLine().trim();
+                    if (!ln.isEmpty()) emp.setLastName(ln);
                     break;
-                case 3:
-                    fieldToUpdate = "Age";
-                    System.out.print("Enter the new Age: ");
-                    newValue = sc.nextLine();
+                case "3":
+                    System.out.print("New Age (18-65): ");
+                    try {
+                        int age = Integer.parseInt(sc.nextLine().trim());
+                        if (age >= 18 && age <= 65) emp.setAge(age);
+                        else System.out.println("Age must be between 18 and 65.");
+                    } catch (NumberFormatException e) {
+                        System.out.println("Invalid age.");
+                    }
                     break;
-                case 4:
-                    fieldToUpdate = "Phone";
-                    System.out.print("Enter the new PhoneNumber: ");
-                    newValue = sc.nextLine();
+                case "4":
+                    System.out.print("New Phone (10 digits): ");
+                    String phone = sc.nextLine().trim();
+                    if (phone.matches("\\d{10}")) emp.setPhone(phone);
+                    else System.out.println("Phone must be exactly 10 digits.");
                     break;
-                case 5:
-                    fieldToUpdate = "address";
-                    System.out.print("Enter new Address: ");
-                    newValue = sc.nextLine();
+                case "5":
+                    System.out.print("New Address: ");
+                    emp.setAddress(sc.nextLine().trim());
                     break;
-                case 6:
-                    fieldToUpdate = "Email";
-                    System.out.print("Enter the new Email: ");
-                    newValue = sc.nextLine();
+                case "6":
+                    System.out.print("New Email: ");
+                    String email = sc.nextLine().trim();
+                    if (email.matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")) emp.setEmail(email);
+                    else System.out.println("Invalid email format.");
                     break;
-                case 7:
-                    fieldToUpdate = "Password";
-                    System.out.print("Enter the new Password: ");
-                    newValue = sc.nextLine();
+                case "7":
+                    System.out.print("New Password (min 6 chars): ");
+                    String pw = sc.nextLine();
+                    if (pw.length() >= 6) {
+                        emp.setPassword(pw);
+                        passwordChanged = true;
+                    } else {
+                        System.out.println("Password must be at least 6 characters.");
+                    }
                     break;
-                case 8:
-                    employeeupdate = false;
+                case "8":
+                    updating = false;
                     break;
                 default:
-                    System.out.println("Invalid choice. Try again.");
-                    continue;
-            }
-
-            if (choice >= 1 && choice <= 7) {
-                Session session = sf.openSession();
-                Transaction tx = session.beginTransaction();
-                try {
-                    String hql = "update Employee set " + fieldToUpdate + " = :newValue where eno = :id";
-                    Query query = session.createQuery(hql);
-                    query.setParameter("newValue", newValue);
-                    query.setParameter("id", id);
-                    int result = query.executeUpdate();
-                    tx.commit();
-                    System.out.println(result + " record(s) updated.");
-                } catch (Exception e) {
-                    tx.rollback();
-                    e.printStackTrace();
-                } finally {
-                    session.close();
-                }
+                    System.out.println("Invalid choice.");
             }
         }
 
-        sc.close();
-        sf.close();
+        dao.update(emp, passwordChanged);
+        System.out.println("Your profile has been updated.");
     }
 }

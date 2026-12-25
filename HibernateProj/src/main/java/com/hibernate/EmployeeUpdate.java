@@ -1,164 +1,110 @@
 package com.hibernate;
 
-import java.util.*;
-import org.hibernate.Query;
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
-import org.hibernate.cfg.Configuration;
+import java.util.Scanner;
 
 public class EmployeeUpdate {
 
-	public void UpdateOperation() {
+    private final EmployeeDAO dao;
+    private final Scanner sc;
 
-		Scanner sc = new Scanner(System.in);
-		Configuration cfg = new Configuration().configure("hibernate.cfg.xml");
-		SessionFactory sf = cfg.buildSessionFactory();
-		Session s = sf.openSession();
-		Transaction tx = s.beginTransaction();
+    public EmployeeUpdate() {
+        this(new EmployeeDAO(), new Scanner(System.in));
+    }
 
-		System.out.println("Enter the ID of the employee to update his details");
-		String id = sc.nextLine();
-		String checkHql = "from Employee where eno = :id";
-		Query checkQuery = s.createQuery(checkHql);
-		checkQuery.setParameter("id", id);
-		List results = checkQuery.list();
+    public EmployeeUpdate(EmployeeDAO dao, Scanner sc) {
+        this.dao = dao;
+        this.sc = sc;
+    }
 
-		if (results.isEmpty()) {
-		    System.out.println("Employee with ID " + id + " does not exist.");
-		    tx.rollback();
-		    s.close();
-		    sf.close();
-		    return;
-		}
+    public void UpdateOperation() {
+        System.out.print("Enter Employee ID to update: ");
+        String id = sc.nextLine().trim().toUpperCase();
+        Employee emp = dao.findById(id);
+        if (emp == null) {
+            System.out.println("Employee with ID " + id + " does not exist.");
+            return;
+        }
 
-		boolean update = true;
-		while (update) {
-			System.out.println("What do you want to update?");
-			System.out.println(
-					"1. Firstname\n2. Lastname\n3. Age\n4. PhoneNumber\n5. Address\n6. Email\n7. Salary\n8. Exit");
-			System.out.print("Enter your choice: ");
-			String choiceStr = sc.nextLine();
-			int choice;
+        boolean updating = true;
+        while (updating) {
+            System.out.println("\nUpdating " + emp.getEno() + " (" + emp.getFirstName() + " " + emp.getLastName() + ")");
+            System.out.println("1. First Name   2. Last Name   3. Age       4. Phone");
+            System.out.println("5. Address      6. Email       7. Salary    8. Department");
+            System.out.println("9. Designation 10. Status     11. Save & Exit");
+            System.out.print("Enter choice: ");
+            String choice = sc.nextLine().trim();
 
-			try {
-				choice = Integer.parseInt(choiceStr);
-			} catch (NumberFormatException e) {
-				System.out.println("Invalid input. Please enter a number.");
-				continue;
-			}
+            switch (choice) {
+                case "1":
+                    System.out.print("New First Name: ");
+                    String fn = sc.nextLine().trim();
+                    if (!fn.isEmpty()) emp.setFirstName(fn);
+                    break;
+                case "2":
+                    System.out.print("New Last Name: ");
+                    String ln = sc.nextLine().trim();
+                    if (!ln.isEmpty()) emp.setLastName(ln);
+                    break;
+                case "3":
+                    System.out.print("New Age (18-65): ");
+                    try {
+                        int age = Integer.parseInt(sc.nextLine().trim());
+                        if (age >= 18 && age <= 65) emp.setAge(age);
+                        else System.out.println("Age must be between 18 and 65.");
+                    } catch (NumberFormatException e) {
+                        System.out.println("Invalid age.");
+                    }
+                    break;
+                case "4":
+                    System.out.print("New Phone (10 digits): ");
+                    String phone = sc.nextLine().trim();
+                    if (phone.matches("\\d{10}")) emp.setPhone(phone);
+                    else System.out.println("Phone must be exactly 10 digits.");
+                    break;
+                case "5":
+                    System.out.print("New Address: ");
+                    emp.setAddress(sc.nextLine().trim());
+                    break;
+                case "6":
+                    System.out.print("New Email: ");
+                    String email = sc.nextLine().trim();
+                    if (email.matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")) emp.setEmail(email);
+                    else System.out.println("Invalid email format.");
+                    break;
+                case "7":
+                    System.out.print("New Salary: ");
+                    try {
+                        double salary = Double.parseDouble(sc.nextLine().trim());
+                        if (salary >= 0) emp.setSalary(salary);
+                        else System.out.println("Salary must be non-negative.");
+                    } catch (NumberFormatException e) {
+                        System.out.println("Invalid salary.");
+                    }
+                    break;
+                case "8":
+                    System.out.print("New Department: ");
+                    String dept = sc.nextLine().trim();
+                    if (!dept.isEmpty()) emp.setDepartment(dept);
+                    break;
+                case "9":
+                    System.out.print("New Designation: ");
+                    String desig = sc.nextLine().trim();
+                    if (!desig.isEmpty()) emp.setDesignation(desig);
+                    break;
+                case "10":
+                    System.out.print("New Status (Active / On Leave / Inactive): ");
+                    String status = sc.nextLine().trim();
+                    if (!status.isEmpty()) emp.setStatus(status);
+                    break;
+                case "11":
+                    updating = false;
+                    break;
+                default:
+                    System.out.println("Invalid choice.");
+            }
+        }
 
-			String fieldToUpdate = null;
-			Object newValue = null;
-
-			switch (choice) {
-			case 1:
-				fieldToUpdate = "FirstName";
-				System.out.print("Enter new FirstName: ");
-				newValue = sc.nextLine();
-				if (((String) newValue).isEmpty()) {
-					System.out.println("First Name cannot be empty.");
-					continue;
-				}
-				break;
-
-			case 2:
-				fieldToUpdate = "LastName";
-				System.out.print("Enter new LastName: ");
-				newValue = sc.nextLine();
-				if (((String) newValue).isEmpty()) {
-					System.out.println("Last Name cannot be empty.");
-					continue;
-				}
-				break;
-
-			case 3:
-				fieldToUpdate = "age";
-				System.out.print("Enter new Age: ");
-				String ageStr = sc.nextLine();
-				try {
-					int age = Integer.parseInt(ageStr);
-					if (age < 18 || age > 65) {
-						System.out.println("Invalid age. Age must be between 18 and 65.");
-						continue;
-					}
-					newValue = age;
-				} catch (NumberFormatException e) {
-					System.out.println("Invalid age. Must be a number.");
-					continue;
-				}
-				break;
-
-			case 4:
-				fieldToUpdate = "Phone";
-				System.out.print("Enter new Phone Number: ");
-				newValue = sc.nextLine();
-				if (((String) newValue).isEmpty() || !((String) newValue).matches("\\d{10}")) {
-					System.out.println("Phone number must be exactly 10 digits.");
-					continue;
-				}
-				break;
-
-			case 5:
-				fieldToUpdate = "address";
-				System.out.print("Enter new Address: ");
-				newValue = sc.nextLine();
-				break;
-
-			case 6:
-				fieldToUpdate = "Email";
-				System.out.print("Enter new Email: ");
-				newValue = sc.nextLine();
-				if (((String) newValue).isEmpty()) {
-					System.out.println("Email cannot be empty.");
-					continue;
-				}
-				String emailPattern = "^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$";
-				if (!((String) newValue).matches(emailPattern)) {
-					System.out.println("Invalid email format.");
-					continue;
-				}
-				break;
-
-			case 7:
-				fieldToUpdate = "salary";
-				System.out.print("Enter new Salary: ");
-				String salaryStr = sc.nextLine();
-				try {
-					double salary = Double.parseDouble(salaryStr);
-					if (salary < 0) {
-						System.out.println("Salary must be a positive number.");
-						continue;
-					}
-					newValue = salary;
-				} catch (NumberFormatException e) {
-					System.out.println("Invalid salary. Must be a number.");
-					continue;
-				}
-				break;
-
-			case 8:
-				update = false;
-				break;
-
-			default:
-				System.out.println("Invalid choice. Try again.");
-				continue;
-			}
-
-			if (!update)
-				break;
-
-			String hql = "update Employee set " + fieldToUpdate + " = :newValue where eno = :id";
-			Query query = s.createQuery(hql);
-			query.setParameter("newValue", newValue);
-			query.setParameter("id", id);
-			int result = query.executeUpdate();
-			System.out.println(result + " record(s) updated.");
-		}
-
-		tx.commit();
-		s.close();
-		sf.close();
-	}
+        dao.update(emp, false);
+        System.out.println("Employee " + id + " updated successfully.");
+    }
 }

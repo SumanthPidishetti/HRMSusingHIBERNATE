@@ -2,24 +2,27 @@ package com.hibernate;
 
 import java.util.List;
 
-import org.hibernate.Query;
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.cfg.Configuration;
-
 public class EmployeeList {
 
-	public void AllEmployees() {
-		Configuration cfg = new Configuration();
-		cfg.configure("hibernate.cfg.xml");
-		SessionFactory sf = cfg.buildSessionFactory();
-		Session s = sf.openSession();
-		Query query = s.createQuery("from Employee");
-		List<Employee> empList = query.list();
-		for (Employee emp : empList)
-			System.out.println(emp);
-		s.close();
+    private final EmployeeDAO dao;
 
-	}
+    public EmployeeList() {
+        this(new EmployeeDAO());
+    }
 
+    public EmployeeList(EmployeeDAO dao) {
+        this.dao = dao;
+    }
+
+    public void AllEmployees() {
+        List<Employee> list = dao.findAll();
+        if (list.isEmpty()) {
+            System.out.println("No employees found.");
+            return;
+        }
+        System.out.println("\nTotal Employees: " + list.size());
+        for (Employee emp : list) {
+            System.out.println(emp);
+        }
+    }
 }

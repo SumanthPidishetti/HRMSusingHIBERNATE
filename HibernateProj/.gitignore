@@ -1,0 +1,21 @@
+# Eclipse / Maven
+.metadata/
+.settings/
+.classpath
+.project
+target/
+*.class
+hibernate.cfg.out.xml
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+*.local
+
+# Env & OS
+.env
+.env.*
+!frontend/.env.example
+.DS_Store
+Thumbs.db
+*.log

@@ -4,32 +4,41 @@ import java.util.Scanner;
 
 public class EmployeeOperations {
 
-	public void EmployeeOperation(String id) {
-		boolean operation = true;
-		while (operation) {
-			Scanner sc = new Scanner(System.in);
-			System.out.println("choose an operation\n1.Update details\n2.View details\n3.Exit the portal");
-			int choice = sc.nextInt();
-			switch (choice) {
-			case 1: {
-				EmployeeOwnupdate EOU = new EmployeeOwnupdate();
-				EOU.UpdateOperation1(id);
-				break;
-			}
+    private final EmployeeDAO dao;
+    private final Scanner sc;
 
-			case 2: {
-				SearchId SI = new SearchId();
-				SI.search(id);
-				break;
-			}
-			case 3: {
-				operation = false;
-				break;
-			}
+    public EmployeeOperations() {
+        this(new EmployeeDAO(), new Scanner(System.in));
+    }
 
-			default:
-				break;
-			}
-		}
-	}
+    public EmployeeOperations(EmployeeDAO dao, Scanner sc) {
+        this.dao = dao;
+        this.sc = sc;
+    }
+
+    public void EmployeeOperation(String id) {
+        boolean active = true;
+        while (active) {
+            System.out.println("\n--- Employee Portal ---");
+            System.out.println("1. Update My Details");
+            System.out.println("2. View My Details");
+            System.out.println("3. Logout");
+            System.out.print("Choose an option: ");
+            String choice = sc.nextLine().trim();
+
+            switch (choice) {
+                case "1":
+                    new EmployeeOwnupdate(dao, sc).UpdateOperation1(id);
+                    break;
+                case "2":
+                    new SearchId(dao, sc).search(id);
+                    break;
+                case "3":
+                    active = false;
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please enter 1-3.");
+            }
+        }
+    }
 }

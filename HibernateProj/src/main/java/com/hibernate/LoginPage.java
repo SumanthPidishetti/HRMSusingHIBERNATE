@@ -1,71 +1,54 @@
 package com.hibernate;
 
-import java.util.List;
 import java.util.Scanner;
-
-import org.hibernate.Query;
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
-import org.hibernate.cfg.Configuration;
 
 public class LoginPage {
 
-	public void login() {
+    private final EmployeeDAO dao;
+    private final Scanner sc;
 
-		Scanner sc = new Scanner(System.in);
-		Configuration cfg = new Configuration();
-		cfg.configure("hibernate.cfg.xml");
-		SessionFactory sf = cfg.buildSessionFactory();
-		
-		boolean register = true;
+    public LoginPage() {
+        this(new EmployeeDAO(), new Scanner(System.in));
+    }
 
+    public LoginPage(EmployeeDAO dao, Scanner sc) {
+        this.dao = dao;
+        this.sc = sc;
+    }
 
-			while (register) {
-				System.out.println("select your choice\n1.To login\n2.Exit");
-				int choice = sc.nextInt();
-				sc.nextLine();
-				
-				switch (choice) {
-				case 1: {
-				
-				System.out.println("Welcome to login page...Enter your details");
-				System.out.println("Enter the user id");
-				String id = sc.nextLine();
-				System.out.println("Enter the password");
-				String password = sc.nextLine();
+    public void login() {
+        boolean running = true;
+        while (running) {
+            System.out.println("\n--- Login Menu ---");
+            System.out.println("1. Sign In");
+            System.out.println("2. Back to Main Menu");
+            System.out.print("Choose an option: ");
+            String choice = sc.nextLine().trim();
 
-				
-				Session s = sf.openSession();
-				Transaction tx = s.beginTransaction();
+            switch (choice) {
+                case "1":
+                    System.out.print("Enter Employee ID (e.g. EMP001): ");
+                    String id = sc.nextLine().trim().toUpperCase();
+                    System.out.print("Enter Password: ");
+                    String password = sc.nextLine();
 
-				String hql = "from Employee e where e.eno = :id  AND e.Password = :password";
-				Query q = s.createQuery(hql);
-				q.setParameter("id", id);
-				q.setParameter("password", password);
-
-				List<Employee> list = q.list();
-				if (list.isEmpty()) {
-					System.out.println("NO employee found check the login details");
-				} else {
-					Employee emp = list.get(0);
-					String role = emp.getRole();
-					if (role.equalsIgnoreCase("HR")) {
-						HROperations HRO = new HROperations();
-						HRO.Hr();
-					} else {
-						EmployeeOperations EO = new EmployeeOperations();
-						EO.EmployeeOperation(id);
-					}
-				}
-
-			}
-		
-		case 2:{
-			System.out.println("Exit");
-			register=false;
-			break;
-		}
-		}
-	}}
+                    Employee emp = dao.authenticate(id, password);
+                    if (emp == null) {
+                        System.out.println("Invalid employee ID or password.");
+                    } else if ("HR".equalsIgnoreCase(emp.getRole())) {
+                        System.out.println("Welcome, " + emp.getFirstName() + " (HR Portal)");
+                        new HROperations(dao, sc).Hr();
+                    } else {
+                        System.out.println("Welcome, " + emp.getFirstName() + " (Employee Portal)");
+                        new EmployeeOperations(dao, sc).EmployeeOperation(id);
+                    }
+                    break;
+                case "2":
+                    running = false;
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please enter 1 or 2.");
+            }
+        }
+    }
 }

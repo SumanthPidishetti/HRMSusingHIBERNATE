@@ -1,190 +1,133 @@
 package com.hibernate;
 
-import java.util.*;
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
-import org.hibernate.cfg.Configuration;
-import org.hibernate.exception.ConstraintViolationException;
+import java.util.Scanner;
 
 public class EmployeeRegistration {
-	public void InsertOperation() {
-		try {
-			Scanner sc = new Scanner(System.in);
-			System.out.println("Enter the Employee ID (Format: EMP000): ");
-			String eno = sc.nextLine().trim();
-			if (!eno.matches("EMP\\d{3}")) {
-				System.out.println("Invalid Employee ID format. Must be like EMP001, EMP123, etc.");
-				return;
-			}
-			Configuration cfg = new Configuration();
-			cfg.configure("/hibernate.cfg.xml");
-			SessionFactory sf = cfg.buildSessionFactory();
-			Session s = sf.openSession();
 
-			Employee exists = (Employee) s.get(Employee.class, eno);
-			if (exists != null) {
-				System.out.println("Error:Employee with number" + " " + eno + " " + "already exists");
-				return;
-			}
-			String firstname;
-			while (true) {
-				System.out.println("Enter the firstname");
-				firstname = sc.nextLine();
-				if (firstname.isEmpty()) {
-					System.out.println("First Name cannot be empty.");
+    private final EmployeeDAO dao;
+    private final Scanner sc;
 
-				} else
-					break;
-			}
-			String lastname;
-			while (true) {
-				System.out.println("Enter the lastname");
+    public EmployeeRegistration() {
+        this(new EmployeeDAO(), new Scanner(System.in));
+    }
 
-				lastname = sc.nextLine();
-				if (lastname.isEmpty()) {
-					System.out.println("Last Name cannot be empty.");
-				} else
-					break;
-			}
-			String role;
-			while (true) {
-				System.out.println("Enter the role");
-				role = sc.nextLine();
-				if (role.isEmpty()) {
-					System.out.println("Role cannot be empty.");
+    public EmployeeRegistration(EmployeeDAO dao, Scanner sc) {
+        this.dao = dao;
+        this.sc = sc;
+    }
 
-				} else
-					break;
-			}
-			String password;
-			while (true) {
-				System.out.println("Enter the password");
-				password = sc.nextLine();
-				if (password.isEmpty()) {
-					System.out.println("password cannot be empty.");
-				} else
-					break;
-			}
-			int age;
-			while (true) {
-				System.out.println("Enter the age");
-				age = sc.nextInt();
-				sc.nextLine();
-				if (age < 18 || age > 65) {
-					System.out.println("Invalid age. Age must be between 18 and 65.");
-				} else
-					break;
-			}
-			String phoneStr;
-			while (true) {
-				System.out.println("Enter the Phone number");
-				phoneStr = sc.nextLine();
-				if (!phoneStr.matches("\\d{10}")) {
-					System.out.println("Phone number must be 10 digits.");
-				} else
-					break;
-			}
-			double phone = Double.parseDouble(phoneStr);
+    public void InsertOperation() {
+        System.out.print("Enter Employee ID (Format: EMP000): ");
+        String eno = sc.nextLine().trim().toUpperCase();
+        if (!eno.matches("EMP\\d{3}")) {
+            System.out.println("Invalid Employee ID format. Must be like EMP001.");
+            return;
+        }
+        if (dao.findById(eno) != null) {
+            System.out.println("Error: Employee " + eno + " already exists.");
+            return;
+        }
 
-			String aadharStr;
-			while (true) {
-				System.out.println("Enter the Aadhar number");
-				aadharStr = sc.next();
-				if (!aadharStr.matches("\\d{12}")) {
-					System.out.println("Aadhaar number must be 12 digits.");
-				} else
-					break;
-			}
-			long aadhar = Long.parseLong(aadharStr);
-			sc.nextLine();
+        String firstname = promptNonEmpty("First Name: ");
+        String lastname = promptNonEmpty("Last Name: ");
+        String role = promptNonEmpty("Role (HR / Employee): ");
+        String department = promptWithDefault("Department [Engineering]: ", "Engineering");
+        String password = promptPassword();
+        int age = promptAge();
+        String phone = promptRegex("Phone (10 digits): ", "\\d{10}", "Phone must be exactly 10 digits.");
+        long aadhaar = Long.parseLong(
+                promptRegex("Aadhaar (12 digits): ", "\\d{12}", "Aadhaar must be exactly 12 digits."));
+        String pan = promptRegex("PAN (e.g. ABCDE1234F): ", "[A-Z]{5}[0-9]{4}[A-Z]", "Invalid PAN format.");
+        String designation = promptNonEmpty("Designation: ");
+        String email = promptRegex("Personal Email: ", "^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$", "Invalid email format.");
+        String workEmail = promptRegex("Work Email: ", "^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$", "Invalid work email format.");
+        String bloodGroup = promptWithDefault("Blood Group [O+]: ", "O+");
+        String dob = promptRegex("Date of Birth (YYYY-MM-DD): ", "\\d{4}-\\d{2}-\\d{2}", "Use YYYY-MM-DD format.");
+        String gender = promptWithDefault("Gender (Male/Female/Other) [Male]: ", "Male");
+        double salary = promptSalary();
+        String address = promptNonEmpty("Address: ");
 
-			String pan;
-			while (true) {
-				System.out.println("Enter the PAN number:");
-				pan = sc.nextLine();
-				if (!pan.matches("[A-Z]{5}[0-9]{4}[A-Z]")) {
-					System.out.println("Invalid PAN format (e.g., ABCDE1234F).");
-				} else
-					break;
-			}
+        Employee emp = new Employee();
+        emp.setEno(eno);
+        emp.setFirstName(firstname);
+        emp.setLastName(lastname);
+        emp.setRole(role);
+        emp.setDepartment(department);
+        emp.setStatus("Active");
+        emp.setPassword(password);
+        emp.setAge(age);
+        emp.setPhone(phone);
+        emp.setAadhaar(aadhaar);
+        emp.setPan(pan);
+        emp.setDesignation(designation);
+        emp.setEmail(email);
+        emp.setWorkEmail(workEmail);
+        emp.setBloodGroup(bloodGroup);
+        emp.setDOB(dob);
+        emp.setGender(gender);
+        emp.setSalary(salary);
+        emp.setAddress(address);
 
-			String designation;
-			while (true) {
-				System.out.println("Enter the designation:");
-				designation = sc.nextLine();
-				if (designation.isEmpty()) {
-					System.out.println("Designation cannot be empty.");
-				} else
-					break;
-			}
-			String email;
-			while (true) {
-				System.out.println("Enter the email:");
-				email = sc.nextLine();
-				if (!email.matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
-					System.out.println("Invalid email format.");
-				} else
-					break;
-			}
+        dao.create(emp);
+        System.out.println("Employee " + eno + " registered successfully.");
+    }
 
-			String workemail;
-			while (true) {
-				System.out.println("Enter the work email:");
-				workemail = sc.nextLine();
-				if (!workemail.matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
-					System.out.println("Invalid work email format.");
-				} else
-					break;
-			}
+    private String promptNonEmpty(String label) {
+        while (true) {
+            System.out.print(label);
+            String val = sc.nextLine().trim();
+            if (!val.isEmpty()) return val;
+            System.out.println("This field cannot be empty.");
+        }
+    }
 
-			System.out.println("Enter the Bloodgroup");
-			String bloodgroup = sc.nextLine();
-			System.out.println("Enter the Date of Birth (YYYY-MM-DD):");
-			String dob = sc.nextLine();
-			System.out.println("Enter the Gender (Male/Female/Other): ");
-			String gender = sc.nextLine();
-			double salary;
-	        while (true) {
-	            System.out.print("Enter the salary: ");
-	            String salaryStr = sc.nextLine();
-	            try {
-	                salary = Double.parseDouble(salaryStr);
-	                if (salary < 0) {
-	                    System.out.println("Salary must be positive.");
-	                } else break;
-	            } catch (NumberFormatException e) {
-	                System.out.println("Invalid input. Enter a valid number.");
-	            }
-	        }
-			System.out.println("Enter Address");
-			String address = sc.nextLine();
-			Transaction tx = s.beginTransaction();
+    private String promptWithDefault(String label, String fallback) {
+        System.out.print(label);
+        String val = sc.nextLine().trim();
+        return val.isEmpty() ? fallback : val;
+    }
 
-			Employee emp = new Employee();
-			emp.setEno(eno);
-			emp.setFirstName(firstname);
-			emp.setLastName(lastname);
-			emp.setRole(role);
-			emp.setPassword(password);
-			emp.setAge(age);
-			emp.setPhone(phone);
-			emp.setAddress(address);
-			emp.setAadhaar(aadhar);
-			emp.setPan(pan);
-			emp.setDesignation(designation);
-			emp.setEmail(email);
-			emp.setWorkEmail(workemail);
-			emp.setBloodGroup(bloodgroup);
-			emp.setDOB(dob);
-			emp.setGender(gender);
-			emp.setSalary(salary);
-			s.save(emp);
-			tx.commit();
-			s.close();
-		} catch (Exception e) {
-			System.out.println("Error");
-		}
-	}
+    private String promptPassword() {
+        while (true) {
+            System.out.print("Password (min 6 chars): ");
+            String val = sc.nextLine();
+            if (val.length() >= 6) return val;
+            System.out.println("Password must be at least 6 characters.");
+        }
+    }
+
+    private int promptAge() {
+        while (true) {
+            System.out.print("Age (18-65): ");
+            try {
+                int age = Integer.parseInt(sc.nextLine().trim());
+                if (age >= 18 && age <= 65) return age;
+                System.out.println("Age must be between 18 and 65.");
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid number.");
+            }
+        }
+    }
+
+    private double promptSalary() {
+        while (true) {
+            System.out.print("Salary: ");
+            try {
+                double salary = Double.parseDouble(sc.nextLine().trim());
+                if (salary >= 0) return salary;
+                System.out.println("Salary must be non-negative.");
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid number.");
+            }
+        }
+    }
+
+    private String promptRegex(String label, String pattern, String errorMsg) {
+        while (true) {
+            System.out.print(label);
+            String val = sc.nextLine().trim();
+            if (val.matches(pattern)) return val;
+            System.out.println(errorMsg);
+        }
+    }
 }
-
